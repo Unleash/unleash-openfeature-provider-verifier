@@ -1,27 +1,31 @@
 import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { scenarios } from "../src/contract/scenarios.js";
 import { toFrontendToggles } from "../src/targets/js-web-provider/toggles.js";
-import clientFeatures from "../fixtures/unleash-features.json" with { type: "json" };
 
 /**
- * Emit the contract as language-neutral data so any provider (Rust, Go, Java, …)
- * can consume the exact same rules without re-reading the TypeScript.
+ * Emit the standalone SPECIFICATION bundle into `spec/`.
  *
- *   contract.json                 → the scenario catalogue + capability legend + fixtures
- *   fixtures/frontend-toggles.json → the Frontend-API shape a web runner must serve
+ * `spec/` is a pure-data, language-neutral artifact: an `index.json` entry point + the contract + fixtures. 
+ * It is the single thing every provider (of any language) depends on — extract it to its own repo with
+ * `git subtree split --prefix=spec` and consume it as a pinned submodule or a release tarball.
  *
- * `npm run contract:export`
+ * Source of truth = `src/contract/scenarios.ts` (typed). Run: `npm run contract:export`.
  */
-const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const spec = resolve(root, "spec");
+const specFixtures = resolve(spec, "fixtures");
+mkdirSync(specFixtures, { recursive: true });
 
+const SPEC_VERSION = "1.0.0";
+
+// 1. The contract (scenario catalogue + capability legend + assertion tiers).
 const contract = {
-  contractVersion: "1.0.0",
+  specificationVersion: SPEC_VERSION,
   description:
-    "End-result OpenFeature behaviour a correct Unleash provider must show.",
+    "End-result OpenFeature behaviour a correct Unleash provider must show. One contract, every paradigm.",
   capabilities: {
     localEval:
       "Provider evaluates flags itself and OWNS error semantics (TYPE_MISMATCH, PARSE_ERROR). Server providers.",
@@ -34,25 +38,30 @@ const contract = {
     notAsserted:
       "happy-path reason (providers emit UNKNOWN); init; events; IO/retry/backup (SDK concerns)",
   },
-  fixtures: {
-    clientApi: "fixtures/unleash-features.json (raw config; server providers via /api/client/features)",
-    frontendApi: "fixtures/frontend-toggles.json (pre-evaluated toggles; web providers via /api/frontend)",
-  },
   scenarios,
 };
+const contractJson = JSON.stringify(contract, null, 2) + "\n";
+writeFileSync(resolve(spec, "contract.json"), contractJson);
 
-const contractJson = JSON.stringify(contract, null, 2);
-writeFileSync(resolve(root, "contract.json"), contractJson + "\n");
-
-// The Frontend-API projection of the same flags, so web runners in any language serve
-// identical pre-evaluated toggles instead of re-deriving them.
-const frontend = { toggles: toFrontendToggles() };
+// 2. Fixtures: the Client-API config (copied from the source) + the derived Frontend-API toggles.
+copyFileSync(resolve(root, "fixtures/unleash-features.json"), resolve(specFixtures, "unleash-features.json"));
 writeFileSync(
-  resolve(root, "fixtures/frontend-toggles.json"),
-  JSON.stringify(frontend, null, 2) + "\n",
+  resolve(specFixtures, "frontend-toggles.json"),
+  JSON.stringify({ toggles: toFrontendToggles() }, null, 2) + "\n",
 );
 
-const digest = createHash("sha256").update(contractJson).digest("hex").slice(0, 12);
-console.log(`contract.json         ${scenarios.length} scenarios  sha256:${digest}`);
-console.log(`fixtures/frontend-toggles.json  ${frontend.toggles.length} toggles`);
-console.log(`fixtures/unleash-features.json  ${clientFeatures.features.length} client features`);
+// 3. index.json — the entry point a consumer reads FIRST to discover the bundle.
+const index = {
+  specificationVersion: SPEC_VERSION,
+  contract: "contract.json",
+  fixtures: {
+    clientFeatures: "fixtures/unleash-features.json", // server providers (raw config, local eval)
+    frontendToggles: "fixtures/frontend-toggles.json", // web providers (pre-evaluated toggles)
+  },
+  sha256: createHash("sha256").update(contractJson).digest("hex"),
+};
+writeFileSync(resolve(spec, "index.json"), JSON.stringify(index, null, 2) + "\n");
+
+console.log(`spec/index.json          v${SPEC_VERSION}  sha256:${index.sha256.slice(0, 12)}`);
+console.log(`spec/contract.json       ${scenarios.length} scenarios`);
+console.log(`spec/fixtures/*.json     client-features + frontend-toggles`);
