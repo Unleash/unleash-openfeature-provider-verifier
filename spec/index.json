@@ -1,0 +1,9 @@
+{
+  "specificationVersion": "1.0.0",
+  "contract": "contract.json",
+  "fixtures": {
+    "clientFeatures": "fixtures/unleash-features.json",
+    "frontendToggles": "fixtures/frontend-toggles.json"
+  },
+  "sha256": "7bf3f363e3efcaf487add40bd98f5b2b1be03a95b1401e3e38aa6f5231123d25"
+}

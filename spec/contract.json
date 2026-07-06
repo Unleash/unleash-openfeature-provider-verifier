@@ -1,6 +1,6 @@
 {
-  "contractVersion": "1.0.0",
-  "description": "End-result OpenFeature behaviour a correct Unleash provider must show.",
+  "specificationVersion": "1.0.0",
+  "description": "End-result OpenFeature behaviour a correct Unleash provider must show. One contract, every paradigm.",
   "capabilities": {
     "localEval": "Provider evaluates flags itself and OWNS error semantics (TYPE_MISMATCH, PARSE_ERROR). Server providers.",
     "perCallContext": "Provider takes dynamic evaluation context on every call. Server providers. (Web providers use static context.)"
@@ -9,10 +9,6 @@
     "tier1": "value, variant — asserted for EVERY provider",
     "tier2": "errorCode — asserted ONLY for targets with the `localEval` capability",
     "notAsserted": "happy-path reason (providers emit UNKNOWN); init; events; IO/retry/backup (SDK concerns)"
-  },
-  "fixtures": {
-    "clientApi": "fixtures/unleash-features.json (raw config; server providers via /api/client/features)",
-    "frontendApi": "fixtures/frontend-toggles.json (pre-evaluated toggles; web providers via /api/frontend)"
   },
   "scenarios": [
     {
