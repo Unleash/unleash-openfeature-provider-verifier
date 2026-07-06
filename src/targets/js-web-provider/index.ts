@@ -1,8 +1,8 @@
-import type { Provider } from "@openfeature/web-sdk";
 import { UnleashWebProvider } from "@openfeature/unleash-web-provider";
+import type { Provider } from "@openfeature/web-sdk";
 import { InMemoryStorageProvider } from "unleash-proxy-client";
-import type { Capability, Scenario } from "../../contract/types.js";
 import type { ScenarioId } from "../../contract/scenarios.js";
+import type { Capability, Scenario } from "../../contract/types.js";
 import { toFrontendToggles } from "./toggles.js";
 
 /**
@@ -20,34 +20,34 @@ import { toFrontendToggles } from "./toggles.js";
 export const unleashWebCapabilities: readonly Capability[] = [];
 
 export interface WebTargetHandle {
-  provider: Provider;
-  teardown(): Promise<void>;
+	provider: Provider;
+	teardown(): Promise<void>;
 }
 
 export async function setUpUnleashWeb(): Promise<WebTargetHandle> {
-  const toggles = toFrontendToggles();
+	const toggles = toFrontendToggles();
 
-  // A fake Frontend API: respond to the proxy-client's fetch with already-evaluated
-  // toggles. This keeps everything offline AND exercises the provider's real
-  // fetch/parse path (rather than relying on bootstrap alone).
-  const fakeFrontend: typeof fetch = async () =>
-    new Response(JSON.stringify({ toggles }), {
-      status: 200,
-      headers: { "content-type": "application/json", ETag: '"verifier"' },
-    });
+	// A fake Frontend API: respond to the proxy-client's fetch with already-evaluated
+	// toggles. This keeps everything offline AND exercises the provider's real
+	// fetch/parse path (rather than relying on bootstrap alone).
+	const fakeFrontend: typeof fetch = async () =>
+		new Response(JSON.stringify({ toggles }), {
+			status: 200,
+			headers: { "content-type": "application/json", ETag: '"verifier"' },
+		});
 
-  const provider = new UnleashWebProvider({
-    url: "http://localhost/api/frontend/never-contacted-fetch-is-stubbed",  
-    clientKey: "verifier",
-    appName: "openfeature-web-verifier",
-    disableRefresh: true,
-    disableMetrics: true,
-    storageProvider: new InMemoryStorageProvider(),
-    bootstrap: toggles,
-    bootstrapOverride: true,
-    fetch: fakeFrontend,
-  });
-  return { provider, teardown: async () => provider.onClose?.() };
+	const provider = new UnleashWebProvider({
+		url: "http://localhost/api/frontend/never-contacted-fetch-is-stubbed",
+		clientKey: "verifier",
+		appName: "openfeature-web-verifier",
+		disableRefresh: true,
+		disableMetrics: true,
+		storageProvider: new InMemoryStorageProvider(),
+		bootstrap: toggles,
+		bootstrapOverride: true,
+		fetch: fakeFrontend,
+	});
+	return { provider, teardown: async () => provider.onClose?.() };
 }
 
 /**
@@ -56,14 +56,14 @@ export async function setUpUnleashWeb(): Promise<WebTargetHandle> {
  * getObject, so a getString call on csv is a type mismatch by design).
  */
 export const webKnownGaps: Partial<Record<ScenarioId, string>> = {
-  "variant-json-object":
-    "BUG: returns the raw JSON payload string, not a parsed object (no JSON.parse).",
-  "variant-json-array":
-    "BUG: returns the raw JSON payload string, not a parsed array.",
-  "object-scalar-json-passthrough":
-    "BUG: returns the raw JSON payload string '42', not the parsed scalar 42.",
-  "variant-csv-as-string":
-    "By design: csv is read via getObjectValue (raw csv string); a getStringValue call on csv is TYPE_MISMATCH.",
+	"variant-json-object":
+		"BUG: returns the raw JSON payload string, not a parsed object (no JSON.parse).",
+	"variant-json-array":
+		"BUG: returns the raw JSON payload string, not a parsed array.",
+	"object-scalar-json-passthrough":
+		"BUG: returns the raw JSON payload string '42', not the parsed scalar 42.",
+	"variant-csv-as-string":
+		"By design: csv is read via getObjectValue (raw csv string); a getStringValue call on csv is TYPE_MISMATCH.",
 };
 
 export type { Scenario };

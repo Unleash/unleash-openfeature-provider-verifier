@@ -1,6 +1,6 @@
 import type { Provider } from "@openfeature/server-sdk";
-import type { Capability } from "../contract/types";
 import type { ScenarioId } from "../contract/scenarios";
+import type { Capability } from "../contract/types";
 
 export interface ProviderTarget {
 	name: string;

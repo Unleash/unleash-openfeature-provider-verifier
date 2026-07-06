@@ -2,7 +2,7 @@ import { UnleashProvider } from "@unleash/openfeature-node-provider";
 import type { ProviderTarget } from "../types.js";
 import { startFakeUnleash } from "./fake-server.js";
 
-export const unleashTarget: ProviderTarget = {
+export const jsServerProviderTarget: ProviderTarget = {
   name: "unleash",
 
   // Server provider: evaluates locally and takes per-call context.
