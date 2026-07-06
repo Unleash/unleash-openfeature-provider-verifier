@@ -8,12 +8,9 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./contract.json": "./contract.json",
-    "./fixtures/unleash-features.json": "./fixtures/unleash-features.json",
-    "./fixtures/frontend-toggles.json": "./fixtures/frontend-toggles.json"
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
   },
-  "files": ["dist", "contract.json", "fixtures"],
+  "files": ["dist"],
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepare": "npm run build",
@@ -22,6 +19,7 @@
     "typecheck": "tsc --noEmit",
     "demo": "tsx examples/demo/index.ts",
     "contract:export": "tsx scripts/export-contract.ts",
+    "contract:check": "npm run contract:export && git diff --exit-code -- spec/",
     "verify:web": "vitest run test/web-scenarios.test.ts",
     "verify:server": "vitest run test/scenarios.test.ts test/variant-stick.test.ts",
     "verify:version": "bash scripts/verify-version.sh",
