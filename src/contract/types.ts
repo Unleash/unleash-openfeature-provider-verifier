@@ -3,16 +3,21 @@ import type { EvaluationContext } from "@openfeature/server-sdk";
 export type OFFlagType = "boolean" | "string" | "number" | "object";
 
 /**
- * Error codes we assert. Per the settled provider spec, the HAPPY PATH carries no
- * meaningful `reason` (providers emit UNKNOWN), so the contract does not assert `reason`
- * at all — only end-result value/variant, plus these error codes where a local evaluator
- * owns error semantics.
+ * The error codes the contract asserts — a SUBSET of OpenFeature's error-code space. 
+ * A scenario can only expect a code the contract exercises; we can't author a check the suite doesn't support.
+ *
+ *   PARSE_ERROR    has the right type but unparseable (e.g. empty number, malformed JSON)
+ *   TYPE_MISMATCH  type differs from the requested type
+ *
+ * The other OF codes are intentionally absent:
+ *   FLAG_NOT_FOUND         Unleash treats a missing flag as "off", so we expect a plain default, not an error (see `bool-missing-flag`)
+ *   PROVIDER_NOT_READY,
+ *   PROVIDER_FATAL         initialization / lifecycle — the SDK owns these, out of scope here
+ *   TARGETING_KEY_MISSING,
+ *   INVALID_CONTEXT        no scenario exercises these at the moment
+ *   GENERAL                asserting it would pin down nothing specific
  */
-export type OFErrorCodeName =
-  | "PARSE_ERROR"
-  | "TYPE_MISMATCH"
-  | "PROVIDER_NOT_READY"
-  | "GENERAL";
+export type OFErrorCodeName = "PARSE_ERROR" | "TYPE_MISMATCH";
 
 export interface Expectation {
   /** The end-result value the app receives. Asserted for every provider (Tier 1). */
