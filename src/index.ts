@@ -10,8 +10,4 @@ export {
 
 export { evaluate } from "./runner/runScenario.js";
 
-export {
-	type FakeUnleash,
-	type FakeUnleashControl,
-	startFakeUnleash,
-} from "./targets/js-server-provider/fake-server.js";
+export { type FakeUnleash, startFakeUnleash } from "./targets/js-server-provider/fake-server.js";

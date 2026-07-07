@@ -20,11 +20,5 @@ export interface ProviderTarget {
 
 export interface TargetHandle {
 	provider: Provider;
-	control?: BackendControl; // drives STALE / recovery / change) */
 	teardown(): Promise<void>;
-}
-
-export interface BackendControl {
-	setFeatures(next: unknown): void;
-	failNext(status: number, times?: number): void;
 }

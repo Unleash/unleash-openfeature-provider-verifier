@@ -22,7 +22,7 @@ export const jsServerProviderTarget: ProviderTarget = {
       customHeaders: { Authorization: fake.token },
       refreshInterval: 1000,
     });
-    return { provider, control: fake.control, teardown: () => fake.close() };
+    return { provider, teardown: () => fake.close() };
   },
 
   // Scenarios the real provider doesn't satisfy yet (green while tracked; red once fixed).

@@ -2,7 +2,7 @@ import { UnleashWebProvider } from "@openfeature/unleash-web-provider";
 import type { Provider } from "@openfeature/web-sdk";
 import { InMemoryStorageProvider } from "unleash-proxy-client";
 import type { ScenarioId } from "../../contract/scenarios.js";
-import type { Capability, Scenario } from "../../contract/types.js";
+import type { Capability } from "../../contract/types.js";
 import { toFrontendToggles } from "./toggles.js";
 
 /**
@@ -65,5 +65,3 @@ export const webKnownGaps: Partial<Record<ScenarioId, string>> = {
 	"variant-csv-as-string":
 		"By design: csv is read via getObjectValue (raw csv string); a getStringValue call on csv is TYPE_MISMATCH.",
 };
-
-export type { Scenario };

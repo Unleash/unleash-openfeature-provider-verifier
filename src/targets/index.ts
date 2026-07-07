@@ -10,4 +10,4 @@ import type { ProviderTarget } from "./types.js";
  */
 export const targets: ProviderTarget[] = [jsServerProviderTarget, referenceProviderTarget];
 
-export type { BackendControl, ProviderTarget, TargetHandle } from "./types.js";
+export type { ProviderTarget, TargetHandle } from "./types.js";
