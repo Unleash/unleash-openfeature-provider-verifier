@@ -17,7 +17,6 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "demo": "tsx examples/demo/index.ts",
     "contract:export": "tsx scripts/export-contract.ts",
     "contract:check": "npm run contract:export && git diff --exit-code -- spec/",
     "verify:web": "vitest run test/web-scenarios.test.ts",
